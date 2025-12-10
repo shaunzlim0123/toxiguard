@@ -1,7 +1,5 @@
 # ToxiGuard - Production-Scale Toxic Content Classification
 
-[![CI Pipeline](https://github.com/yourusername/toxiguard/workflows/CI%20Pipeline/badge.svg)](https://github.com/yourusername/toxiguard/actions)
-[![CD Pipeline](https://github.com/yourusername/toxiguard/workflows/CD%20Pipeline/badge.svg)](https://github.com/yourusername/toxiguard/actions)
 [![codecov](https://codecov.io/gh/yourusername/toxiguard/branch/main/graph/badge.svg)](https://codecov.io/gh/yourusername/toxiguard)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
