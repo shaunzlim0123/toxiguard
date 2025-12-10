@@ -1,0 +1,27 @@
+# Development Environment Configuration
+# Inherits from config.yaml with overrides
+
+training:
+  batch_size: 16
+  num_epochs: 2
+  fp16: false
+
+data:
+  max_samples: 10000  # Limit for faster iteration
+
+api:
+  reload: true
+  log_level: "debug"
+  workers: 1
+
+monitoring:
+  logging:
+    level: "DEBUG"
+
+mlflow:
+  tracking_uri: "mlruns"
+
+gcp:
+  cloud_run:
+    min_instances: 0
+    max_instances: 2

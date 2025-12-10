@@ -1,0 +1,117 @@
+# ToxiGuard Configuration
+# Environment-specific settings are loaded based on ENV variable
+
+# Model Configuration
+model:
+  name: "distilbert-base-uncased"
+  max_length: 256
+  num_labels: 6
+  labels:
+    - toxic
+    - severe_toxic
+    - obscene
+    - threat
+    - insult
+    - identity_hate
+  dropout: 0.3
+
+# Training Configuration
+training:
+  batch_size: 32
+  eval_batch_size: 64
+  learning_rate: 2.0e-5
+  weight_decay: 0.01
+  num_epochs: 5
+  warmup_ratio: 0.1
+  max_grad_norm: 1.0
+  fp16: true
+  gradient_accumulation_steps: 2
+  early_stopping_patience: 3
+  seed: 42
+
+# Class Imbalance Handling
+imbalance:
+  strategy: "focal_loss"  # Options: class_weights, focal_loss, oversampling
+  focal_loss_gamma: 2.0
+  focal_loss_alpha: 0.25
+  class_weight_power: 0.5  # For class_weights strategy
+
+# Data Configuration
+data:
+  train_file: "data/processed/train.parquet"
+  val_file: "data/processed/val.parquet"
+  test_file: "data/processed/test.parquet"
+  text_column: "comment_text"
+  label_columns:
+    - toxic
+    - severe_toxic
+    - obscene
+    - threat
+    - insult
+    - identity_hate
+  val_split: 0.1
+  test_split: 0.1
+  max_samples: null  # Set to integer for debugging
+
+# ONNX Optimization
+onnx:
+  opset_version: 14
+  optimize: true
+  quantize: true
+  quantization_type: "dynamic"  # Options: dynamic, static
+
+# Inference Configuration
+inference:
+  batch_size: 32
+  max_latency_ms: 50
+  confidence_threshold: 0.5
+  num_threads: 4
+
+# MLflow Configuration
+mlflow:
+  tracking_uri: "mlruns"
+  experiment_name: "toxiguard-experiments"
+  registry_uri: null  # Set for remote registry
+
+# DVC Configuration
+dvc:
+  remote: "gcs"
+  remote_url: "gs://toxiguard-data"
+
+# API Configuration
+api:
+  host: "0.0.0.0"
+  port: 8080
+  workers: 4
+  reload: false
+  log_level: "info"
+  cors_origins:
+    - "*"
+  rate_limit:
+    requests_per_minute: 1000
+    burst: 100
+
+# Monitoring
+monitoring:
+  prometheus:
+    enabled: true
+    port: 9090
+  logging:
+    level: "INFO"
+    format: "json"
+    correlation_id: true
+
+# GCP Configuration
+gcp:
+  project_id: "${GCP_PROJECT_ID}"
+  region: "us-central1"
+  cloud_run:
+    service_name: "toxiguard-api"
+    memory: "2Gi"
+    cpu: "2"
+    min_instances: 1
+    max_instances: 100
+    concurrency: 80
+  container_registry: "gcr.io/${GCP_PROJECT_ID}"
+  cloud_storage:
+    bucket: "toxiguard-models"

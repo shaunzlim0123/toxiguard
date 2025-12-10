@@ -1,0 +1,9 @@
+[core]
+    autostage = true
+    remote = gcs
+
+[remote "gcs"]
+    url = gs://toxiguard-data
+
+[remote "local"]
+    url = /tmp/dvc-storage

@@ -1,0 +1,116 @@
+# DVC Pipeline Definition for ToxiGuard
+# Execute with: dvc repro
+
+stages:
+  # Data preprocessing stage
+  preprocess:
+    cmd: python -m src.data.preprocessor -i data/raw/train.csv -o data/processed --workers 4
+    deps:
+      - data/raw/train.csv
+      - src/data/preprocessor.py
+    outs:
+      - data/processed/train.parquet
+      - data/processed/val.parquet
+      - data/processed/test.parquet
+      - data/processed/class_weights.json
+    params:
+      - data.val_split
+      - data.test_split
+      - training.seed
+
+  # Data validation stage
+  validate:
+    cmd: python -m src.data.validation -i data/processed/train.parquet -o data/processed/validation_report.json
+    deps:
+      - data/processed/train.parquet
+      - data/processed/val.parquet
+      - data/processed/test.parquet
+      - src/data/validation.py
+    outs:
+      - data/processed/validation_report.json
+
+  # Model training stage
+  train:
+    cmd: python -m src.models.train --config configs/config.yaml
+    deps:
+      - data/processed/train.parquet
+      - data/processed/val.parquet
+      - data/processed/class_weights.json
+      - src/models/train.py
+      - src/models/model.py
+      - configs/config.yaml
+    outs:
+      - models/pytorch/
+    params:
+      - model.name
+      - model.max_length
+      - model.dropout
+      - training.batch_size
+      - training.learning_rate
+      - training.num_epochs
+      - training.fp16
+      - imbalance.strategy
+
+  # Model evaluation stage
+  evaluate:
+    cmd: python -m src.models.evaluate --model-dir models/pytorch --test-data data/processed/test.parquet
+    deps:
+      - models/pytorch/
+      - data/processed/test.parquet
+      - src/models/evaluate.py
+    metrics:
+      - models/metrics.json:
+          cache: false
+    plots:
+      - models/confusion_matrix.png:
+          cache: false
+      - models/roc_curves.png:
+          cache: false
+
+  # ONNX export stage
+  export_onnx:
+    cmd: python -m src.models.export_onnx --model-dir models/pytorch --output-dir models/onnx
+    deps:
+      - models/pytorch/
+      - src/models/export_onnx.py
+    outs:
+      - models/onnx/model.onnx
+      - models/onnx/model_quantized.onnx
+      - models/onnx/tokenizer/
+    params:
+      - onnx.opset_version
+      - onnx.quantize
+
+  # Benchmark inference stage
+  benchmark:
+    cmd: python -m src.models.benchmark --model-path models/onnx/model_quantized.onnx --test-data data/processed/test.parquet
+    deps:
+      - models/onnx/model_quantized.onnx
+      - data/processed/test.parquet
+      - src/models/benchmark.py
+    metrics:
+      - models/benchmark_results.json:
+          cache: false
+    params:
+      - inference.batch_size
+      - inference.num_threads
+
+# Parameters file reference
+params:
+  - configs/config.yaml
+
+# Plots configuration
+plots:
+  - models/training_metrics.csv:
+      x: epoch
+      y:
+        - train_loss
+        - val_loss
+      title: Training Loss
+  - models/training_metrics.csv:
+      x: epoch
+      y:
+        - val_precision
+        - val_recall
+        - val_f1
+      title: Validation Metrics

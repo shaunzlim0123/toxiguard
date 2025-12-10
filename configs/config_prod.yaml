@@ -1,0 +1,39 @@
+# Production Environment Configuration
+# Inherits from config.yaml with overrides
+
+training:
+  batch_size: 64
+  eval_batch_size: 128
+  num_epochs: 10
+  fp16: true
+  gradient_accumulation_steps: 4
+
+data:
+  max_samples: null  # Use full dataset
+
+api:
+  reload: false
+  log_level: "warning"
+  workers: 4
+  rate_limit:
+    requests_per_minute: 5000
+    burst: 500
+
+inference:
+  num_threads: 8
+
+monitoring:
+  logging:
+    level: "WARNING"
+
+mlflow:
+  tracking_uri: "https://mlflow.toxiguard.io"
+  registry_uri: "https://mlflow.toxiguard.io"
+
+gcp:
+  cloud_run:
+    memory: "4Gi"
+    cpu: "4"
+    min_instances: 2
+    max_instances: 100
+    concurrency: 100
